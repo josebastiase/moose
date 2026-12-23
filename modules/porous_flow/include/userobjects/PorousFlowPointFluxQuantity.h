@@ -14,7 +14,8 @@
 /**
  * Records the instantaneous flux at each Dirac point of a PorousFlow line sink (such as
  * PorousFlowPeacemanBorehole or PorousFlowPolyLineSink).  This is used, for instance, to report
- * the flow-rate profile along a wellbore.  Like PorousFlowSumQuantity, this is a suboptimal
+ * the flow-rate profile along a wellbore, and, through PorousFlowPointFluxBySubdomain, the flow
+ * from each layer a well crosses.  Like PorousFlowSumQuantity, this is a suboptimal
  * setup because it requires a const_cast of a PorousFlowPointFluxQuantity object in order to do
  * the recording.
  */
@@ -38,8 +39,9 @@ public:
    * Adds contrib to the flux recorded at point i
    * @param i the Dirac point ID (as returned by DiracKernel::currentPointCachedID())
    * @param contrib the amount to add to the flux at point i
+   * @param subdomain the subdomain of the element containing point i
    */
-  void add(std::size_t i, Real contrib);
+  void add(std::size_t i, Real contrib, SubdomainID subdomain);
 
   /// Does nothing
   virtual void initialize() override;
@@ -59,6 +61,12 @@ public:
   const std::vector<Real> & getZ() const { return _zs; }
   ///@}
 
+  /**
+   * Returns the subdomain of the element containing each point, or Moose::INVALID_BLOCK_ID for a
+   * point that no element contains (such as a point outside the mesh)
+   */
+  const std::vector<SubdomainID> & getSubdomainIDs() const { return _subdomains; }
+
 protected:
   /// The flux at each point of the line sink, indexed by Dirac point ID
   std::vector<Real> _fluxes;
@@ -68,4 +76,7 @@ protected:
   std::vector<Real> _ys;
   std::vector<Real> _zs;
   ///@}
+
+  /// Subdomain of the element containing each point, indexed by Dirac point ID
+  std::vector<SubdomainID> _subdomains;
 };

@@ -435,6 +435,23 @@
     design = 'porous_flow/tests/dirackernels/dirackernels_tests.md porous_flow/sinks.md PorousFlowPeacemanBorehole.md PorousFlowPointFluxQuantity.md PorousFlowPlotPointFluxQuantity.md'
     issues = '#33700'
   []
+  [bh_layer_flux]
+    type = 'CSVDiff'
+    input = 'bh_layer_flux.i'
+    csvdiff = 'bh_layer_flux.csv'
+    requirement = 'The system shall be able to report the flux of a Peaceman borehole summed over the points in each subdomain, so as to report the flow to or from each layer the borehole crosses.'
+    design = 'porous_flow/sinks.md PorousFlowPointFluxQuantity.md PorousFlowPointFluxBySubdomain.md'
+    issues = '#34110'
+  []
+  [bh_layer_flux_unknown_block]
+    type = 'RunException'
+    input = 'bh_layer_flux.i'
+    cli_args = 'Reporters/layer_flux/block=middle'
+    expect_err = 'the subdomain middle is not in the mesh'
+    requirement = 'The system shall report an error if the flux of a Peaceman borehole is to be reported for a subdomain that is not in the mesh.'
+    design = 'PorousFlowPointFluxBySubdomain.md'
+    issues = '#34110'
+  []
   [bh_variable_unit_weight]
     type = 'CSVDiff'
     input = 'bh_variable_unit_weight.i'

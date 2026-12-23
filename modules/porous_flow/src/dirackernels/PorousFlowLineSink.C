@@ -324,7 +324,7 @@ PorousFlowLineSink::computeQpResidual()
   _total_outflow_mass.add(
       outflow * _dt); // this is not thread safe, but DiracKernel's aren't currently threaded
   if (_point_fluxes)
-    _point_fluxes->add(currentPointCachedID(), outflow);
+    _point_fluxes->add(currentPointCachedID(), outflow, _current_elem->subdomain_id());
 
   return outflow;
 }

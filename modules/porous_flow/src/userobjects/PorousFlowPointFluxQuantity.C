@@ -17,8 +17,9 @@ PorousFlowPointFluxQuantity::validParams()
   InputParameters params = GeneralUserObject::validParams();
   params.addClassDescription(
       "Records the flux at each Dirac point of a PorousFlow line sink (such as "
-      "PorousFlowPeacemanBorehole or PorousFlowPolyLineSink).  Use a "
-      "PorousFlowPlotPointFluxQuantity VectorPostprocessor to output the recorded values.");
+      "PorousFlowPeacemanBorehole or PorousFlowPolyLineSink), and the subdomain each point lies "
+      "in.  Use a PorousFlowPlotPointFluxQuantity VectorPostprocessor to output the recorded "
+      "values, and a PorousFlowPointFluxBySubdomain Reporter to sum them over each subdomain.");
   return params;
 }
 
@@ -33,15 +34,17 @@ PorousFlowPointFluxQuantity::zero(const std::vector<Real> & xs,
                                   const std::vector<Real> & zs)
 {
   _fluxes.assign(xs.size(), 0.0);
+  _subdomains.assign(xs.size(), Moose::INVALID_BLOCK_ID);
   _xs = xs;
   _ys = ys;
   _zs = zs;
 }
 
 void
-PorousFlowPointFluxQuantity::add(std::size_t i, Real contrib)
+PorousFlowPointFluxQuantity::add(std::size_t i, Real contrib, SubdomainID subdomain)
 {
   _fluxes[i] += contrib;
+  _subdomains[i] = subdomain;
 }
 
 void
@@ -75,4 +78,7 @@ PorousFlowPointFluxQuantity::finalize()
                "mesh: try mesh_mode = replicated.");
 
   gatherSum(_fluxes);
+  // Only the processor evaluating a point knows its subdomain, and the others hold
+  // INVALID_BLOCK_ID, the largest SubdomainID
+  _communicator.min(_subdomains);
 }

@@ -79,6 +79,15 @@
     requirement = 'The system shall be able to restrict a finite-volume Peaceman borehole with positive character to production, so that no fluid is injected when the bottomhole pressure exceeds the porepressure.'
   []
 
+  [layer_flux]
+    type = CSVDiff
+    input = fv_borehole_layer_flux.i
+    csvdiff = fv_borehole_layer_flux_out.csv
+    # the rates computed from the change in fluid mass carry round-off noise of about 1E-10 kg/s
+    abs_zero = 1E-8
+    design = 'PorousFlowPeacemanBorehole.md PorousFlowPointFluxBySubdomain.md'
+    requirement = 'The system shall be able to report how much of the rate of a rate-controlled, finite-volume Peaceman borehole flows to or from each subdomain the borehole crosses.'
+  []
   [errors]
     requirement = 'The system shall report an error if a finite-volume Peaceman borehole'
     [rate_without_bottom_p]

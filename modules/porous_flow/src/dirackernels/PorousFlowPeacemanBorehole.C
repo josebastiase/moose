@@ -945,7 +945,7 @@ PorousFlowPeacemanBorehole::fvCellResiduals(ADReal & outflow,
         const ADReal q = point_value * fvPointOutflow(i);
         outflow += q;
         if (record_point_fluxes && _point_fluxes)
-          _point_fluxes->add(i, MetaPhysicL::raw_value(q));
+          _point_fluxes->add(i, MetaPhysicL::raw_value(q), _current_elem->subdomain_id());
         if (!contributes)
           return;
         const Real fraction = completionFraction(i);

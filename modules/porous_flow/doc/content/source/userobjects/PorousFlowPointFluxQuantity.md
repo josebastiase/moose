@@ -11,6 +11,10 @@ per-point flow rate, which is useful for visualising the flow profile along a we
 [`PorousFlowPlotPointFluxQuantity`](PorousFlowPlotPointFluxQuantity.md).  See
 [polyline sinks](sinks.md) for an extended discussion.
 
+It also records the subdomain each point lies in, so that a
+[`PorousFlowPointFluxBySubdomain`](PorousFlowPointFluxBySubdomain.md) Reporter can report the flux
+summed over each subdomain, eg the flow from each layer a well crosses.
+
 !alert note
 Use a separate `PorousFlowPointFluxQuantity` for each line sink: sharing one between multiple
 line sinks will cause each one's `zero()` call to erase the others' recorded values.
